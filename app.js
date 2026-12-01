@@ -123,19 +123,8 @@ const publicAuthPaths = new Set([
     "/auth/google/callback",
 ]);
 
-const publicGetPaths = new Set([
-    "/",
-    "/terms",
-    "/privacy",
-    "/map",
-    "/listings",
-    "/listings/search-suggestions",
-]);
-
 app.use((req, res, next) => {
-    const isPublicListingPage = req.method === "GET" && /^\/listings\/[^/]+\/?$/.test(req.path);
-    if (req.isAuthenticated() || publicAuthPaths.has(req.path) ||
-        (req.method === "GET" && publicGetPaths.has(req.path)) || isPublicListingPage) return next();
+    if (req.isAuthenticated() || publicAuthPaths.has(req.path)) return next();
     if (req.accepts("json") && !req.accepts("html")) {
         return res.status(401).json({ error: "Log in or create an account to continue." });
     }
