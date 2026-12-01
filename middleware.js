@@ -29,8 +29,9 @@ module.exports.validateObjectId = (parameter, label = "record") => (req, res, ne
 module.exports.isOwner = async (req, res, next) => {
     const listing = await Listing.findById(req.params.id);
     if (!listing) return next(new ExpressError(404, "Listing not found."));
-    if (!listing.owner || !listing.owner.equals(req.user._id)) {
-        req.flash("error", "Only the listing owner can make that change.");
+    const isOwner = listing.owner?.equals(req.user._id);
+    if (!isOwner && !isConfiguredAdmin(req.user)) {
+        req.flash("error", "Only the listing owner or an administrator can make that change.");
         return res.redirect(`/listings/${listing._id}`);
     }
     res.locals.listing = listing;

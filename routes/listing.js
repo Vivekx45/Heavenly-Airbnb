@@ -1,7 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const wrapAsync = require("../utils/wrapAsync.js");
-const { isLoggedIn, isAdmin, validateListing, validateBooking, validateObjectId, requireListingImage } = require("../middleware.js");
+const { isLoggedIn, isOwner, validateListing, validateBooking, validateObjectId, requireListingImage } = require("../middleware.js");
 
 
 const listingController = require("../controller/listings.js");
@@ -69,14 +69,16 @@ router.get("/new",
 router.route("/:id")
     .get(validateObjectId("id", "listing"), wrapAsync(listingController.showListing))
     .put(
-        isAdmin,
+        isLoggedIn,
         validateObjectId("id", "listing"),
+        isOwner,
         upload.single('listing[image]'),
         validateListing,
         wrapAsync(listingController.updateListing))
     .delete(
-        isAdmin,
+        isLoggedIn,
         validateObjectId("id", "listing"),
+        isOwner,
         wrapAsync(listingController.destroyListing));
 
 // ------------------------------------------------------------------------------
@@ -85,8 +87,9 @@ router.route("/:id")
 
 // Edit Route - GET /listings/:id/edit -> 
 router.get("/:id/edit",
-    isAdmin,
+    isLoggedIn,
     validateObjectId("id", "listing"),
+    isOwner,
     wrapAsync(listingController.renderEditForm));
 
 

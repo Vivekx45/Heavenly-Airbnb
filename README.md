@@ -15,7 +15,7 @@ An Airbnb-inspired accommodation app for discovering stays, creating listings, s
 
 ## 🌟 What the project does
 
-Heavenly Stays is a server-rendered web app built with Node.js, Express, EJS, and MongoDB. Signing in is required to use the app. User accounts, listings, reviews, bookings, saved stays, and login sessions are stored in the database connection active when the app starts.
+Heavenly Stays is a server-rendered web app built with Node.js, Express, EJS, and MongoDB. Browsing listings, viewing listing details, and exploring the map are public; an account is required to save stays, create listings, review, or book. User accounts, listings, reviews, bookings, saved stays, and login sessions are stored in the database connection active when the app starts.
 
 ### Guest features
 
@@ -102,12 +102,12 @@ Open **[http://localhost:8080](http://localhost:8080)**. Create an account or si
 
 ## 🧭 How to use the app
 
-1. **Sign in:** choose user or administrator login. New registrations and Google accounts are guests by default.
-2. **Find a stay:** use the search bar or categories on the listings page. Open a card for details and its individual map, or choose the world map to see all listings.
+1. **Find a stay:** browse without an account using the search bar or categories. Open a card for details and its individual map, or choose the world map to see all listings.
+2. **Sign in when needed:** create an account or choose user or administrator login. New registrations and Google accounts are guests by default.
 3. **Create a listing:** signed-in guests can use “Add your place.” Complete the listing details and upload a JPG, PNG, or WebP image (up to 8 MB). Cloudinary stores the uploaded image; Mapbox looks up the location coordinates.
 4. **Save and review:** save a listing to find it later under Saved stays. Reviews are submitted from the listing page; users can remove their own reviews.
 5. **Make a demo booking:** select a listing and dates, provide guest/contact/address details, choose a payment option, accept the terms, and confirm. Bookings are available from the account menu. A guest can cancel before check-in.
-6. **Use administrator tools:** sign in through the administrator option to open the dashboard and its user, listing, and review pages. Regular users can create listings, but only the administrator can edit or delete listings.
+6. **Manage listings:** listing owners can edit or delete their own listings; administrators can manage any listing. Sign in through the administrator option to open the dashboard and its user, listing, and review pages.
 
 ### Booking rules
 
