@@ -1,7 +1,7 @@
 if (process.env.NODE_ENV !== "production") require("dotenv").config();
 
-const DEFAULT_ATLAS_DATABASE_NAME = "heavenly_cloud";
-const LOCAL_MONGO_URL = "mongodb://127.0.0.1:27017/heavenly_main";
+const DEFAULT_ATLAS_DATABASE_NAME = "heavenly_workflow_dev";
+const LEGACY_ATLAS_DATABASE_NAME = "heavenly_cloud";
 
 function getMongoUrl() {
     const configuredUrl = process.env.MONGODB_URI?.trim();
@@ -23,17 +23,17 @@ function getMongoUrl() {
         throw new Error("MONGODB_URI must point to a MongoDB Atlas cluster (*.mongodb.net).");
     }
 
-    const databaseName = parsedUrl.pathname.replace(/^\//, "").split("/")[0];
-    if (!databaseName) {
-        const fallbackName = process.env.ATLAS_DB_NAME?.trim() || DEFAULT_ATLAS_DATABASE_NAME;
-        parsedUrl.pathname = `/${encodeURIComponent(fallbackName)}`;
+    const configuredDatabaseName = process.env.ATLAS_DB_NAME?.trim();
+    if (process.env.NODE_ENV === "production" && !configuredDatabaseName) {
+        throw new Error("ATLAS_DB_NAME is required in production so the app connects to the intended Atlas database.");
     }
+
+    const databaseName = configuredDatabaseName || DEFAULT_ATLAS_DATABASE_NAME;
+    if (databaseName === LEGACY_ATLAS_DATABASE_NAME) {
+        throw new Error(`Refusing to connect to legacy database ${LEGACY_ATLAS_DATABASE_NAME}; configure a separate ATLAS_DB_NAME.`);
+    }
+    parsedUrl.pathname = `/${encodeURIComponent(databaseName)}`;
 
     return parsedUrl.toString();
 }
-
-function getLocalMongoUrl() {
-    return LOCAL_MONGO_URL;
-}
-
-module.exports = { getMongoUrl, getLocalMongoUrl };
+module.exports = { getMongoUrl };

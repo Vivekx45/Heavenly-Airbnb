@@ -17,7 +17,7 @@ const MongoSessionStore = require("./utils/mongoSessionStore.js");
 const flash = require("connect-flash");
 const passport = require("passport");
 const LocalStrategy = require("passport-local");
-const { getMongoUrl, getLocalMongoUrl } = require("./utils/database.js");
+const { getMongoUrl } = require("./utils/database.js");
 const isConfiguredAdmin = require("./utils/adminAccess.js");
 const { cloudinary } = require("./cloudConfig.js");
 const User = require("./models/user.js");
@@ -123,8 +123,19 @@ const publicAuthPaths = new Set([
     "/auth/google/callback",
 ]);
 
+const publicGetPaths = new Set([
+    "/",
+    "/terms",
+    "/privacy",
+    "/map",
+    "/listings/search-suggestions",
+]);
+
 app.use((req, res, next) => {
-    if (req.isAuthenticated() || publicAuthPaths.has(req.path)) return next();
+    const isPublicListingPage = req.method === "GET" &&
+        (/^\/listings\/?$/.test(req.path) || /^\/listings\/[^/]+\/?$/.test(req.path));
+    if (req.isAuthenticated() || publicAuthPaths.has(req.path) ||
+        (req.method === "GET" && publicGetPaths.has(req.path)) || isPublicListingPage) return next();
     if (req.accepts("json") && !req.accepts("html")) {
         return res.status(401).json({ error: "Log in or create an account to continue." });
     }
@@ -221,7 +232,7 @@ app.use(async (err, req, res, next) => {
         message = "The requested record has an invalid ID.";
     } else if (err.code === 11000) {
         statusCode = 409;
-        message = "That username or email is already in use.";
+        message = "This record conflicts with an existing record. Refresh and try again.";
     } else if (err.name === "MulterError") {
         statusCode = err.code === "LIMIT_FILE_SIZE" ? 413 : 400;
         message = err.code === "LIMIT_FILE_SIZE" ? "Images must be 8 MB or smaller." : "The uploaded image could not be accepted.";
@@ -245,26 +256,18 @@ app.use(async (err, req, res, next) => {
 // Basis server checkup 
 
 async function startServer() {
-    let connectedTo = "MongoDB Atlas";
-    try {
-        await mongoose.connect(getMongoUrl(), {
-            serverSelectionTimeoutMS: Number(process.env.ATLAS_CONNECT_TIMEOUT_MS) || 10000,
-        });
-    } catch (atlasError) {
-        console.warn(`MongoDB Atlas connection failed (${atlasError.name}); trying local MongoDB.`);
-        await mongoose.disconnect().catch(() => {});
-        connectedTo = "local MongoDB";
-        await mongoose.connect(getLocalMongoUrl(), { serverSelectionTimeoutMS: 5000 });
-    }
+    await mongoose.connect(getMongoUrl(), {
+        serverSelectionTimeoutMS: Number(process.env.ATLAS_CONNECT_TIMEOUT_MS) || 10000,
+    });
     await sessionOptions.store.initialize();
-    console.log(`Connected to ${connectedTo} at ${mongoose.connection.host}, database ${mongoose.connection.name}.`);
+    console.log(`Connected to MongoDB Atlas at ${mongoose.connection.host}, database ${mongoose.connection.name}.`);
     const port = Number(process.env.PORT) || 8080;
     app.listen(port, () => console.log(`Heavenly is listening on port ${port}.`));
 }
 
 if (require.main === module) {
     startServer().catch((error) => {
-        console.error("Could not start Heavenly. Check MongoDB availability and MONGODB_URI configuration.", error.message);
+        console.error("Could not start Heavenly on MongoDB Atlas. Check MONGODB_URI, ATLAS_DB_NAME, Atlas permissions, and network access.", error.message);
         process.exit(1);
     });
 }
